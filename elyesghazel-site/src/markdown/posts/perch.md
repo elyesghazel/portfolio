@@ -1,9 +1,9 @@
 ---
-title: My agents weren't stuck. They were waiting for me.
+title: I built perch because my agents kept waiting for me
 date: 2026-12-10
 summary: perch runs Claude Code, Codex and open source agents on a server you own and lights up the one that needs you, on your desktop, phone and terminal. Why I built it, and how I made its 47-second launch video in code.
 tags: [perch, AI agents, Claude Code, Codex, self-hosted, Remotion]
-cover: /perch-promo-poster.webp
+cover: /perch-cover.webp
 ---
 
 > [!tldr] When I run several coding agents at once, the time I lose isn't the agents working. It's the one that asked me something an hour ago, in a tab I wasn't looking at. [perch](https://github.com/elyesghazel/perch) runs all of them on a server I own and lights up the one that needs me, on my desktop, my phone and in the terminal. I also made a 47-second launch video for it entirely in code, and the second half of this post is how.
