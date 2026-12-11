@@ -28,7 +28,9 @@ You load an engine (stock DT125R, DT125R with the Athena 170, a Minarelli AM6 or
 - a timing diagram and a piston cutaway that show where the crown is at each port edge
 - **specific time-area** bars against [Blair](https://en.wikipedia.org/wiki/Gordon_P._Blair)'s targets for a chosen rpm
 
-![porttiming on a phone](/porttiming-results.png "Results for the stock DT125R, on a phone")
+```gallery phone
+/porttiming-results.png | porttiming on a phone | Results for the stock DT125R, on a phone.
+```
 
 Everything sits in the URL hash, so **a link is the whole setup**. I can send someone my numbers and they see exactly what I see. Nothing goes to a server.
 

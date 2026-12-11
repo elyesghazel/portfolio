@@ -56,6 +56,12 @@ Bars scale to the biggest number. `*` marks the row that matters (accent).
 ```
 ````
 
+`gallery phone` is for a single phone screenshot: it stays small with the
+caption beside it, and the caption's first sentence is set in bold.
+
+A `flow` that is one straight chain (`a[A] --> b[B] --> c[C]`, no branches,
+no edge labels) is drawn as numbered steps instead of a mermaid diagram.
+
 ````
 ```term title="on the server"
 $ command

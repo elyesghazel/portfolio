@@ -8,7 +8,7 @@ cover: /perch-cover.webp
 
 > [!tldr] When I run several coding agents at once, the time I lose isn't the agents working. It's the one that asked me something an hour ago, in a tab I wasn't looking at. [perch](https://github.com/elyesghazel/perch) runs all of them on a server I own and lights up the one that needs me, on my desktop, my phone and in the terminal. I also made a 47-second launch video for it entirely in code, and the second half of this post is how.
 
-<figure class="md-img"><video controls playsinline preload="none" poster="https://perch.elyesghazel.ch/assets/perch-promo-poster.webp" style="width:100%;height:auto;border:1px solid var(--rule)"><source src="https://perch.elyesghazel.ch/assets/perch-promo.mp4" type="video/mp4"><a href="https://perch.elyesghazel.ch">Watch the video on the perch page</a></video><figcaption class="md-caption">The launch video, 47 seconds. Sound on.</figcaption></figure>
+<figure class="md-video"><video controls playsinline preload="none" poster="https://perch.elyesghazel.ch/assets/perch-promo-poster.webp"><source src="https://perch.elyesghazel.ch/assets/perch-promo.mp4" type="video/mp4"><a href="https://perch.elyesghazel.ch">Watch the video on the perch page</a></video><figcaption class="md-caption">The launch video, 47 seconds. Sound on.</figcaption></figure>
 
 ## The agent that waited three days
 
@@ -26,7 +26,7 @@ perch is a [daemon](https://en.wikipedia.org/wiki/Daemon_(computing)) on your ow
 - **Same threads on every screen.** The desktop app, the phone (a [PWA](https://en.wikipedia.org/wiki/Progressive_web_app)) and the terminal client all attach to the same daemon. The terminal client works over ssh.
 - **Close the laptop.** The agents run on the server, not on your laptop. They keep going when you close the lid, and you pick them up later from any device.
 
-```gallery
+```gallery phone
 /perch-phone-inbox.webp | The perch inbox on a phone, two agents asking to run a command | Approvals from the phone. Demo projects.
 ```
 

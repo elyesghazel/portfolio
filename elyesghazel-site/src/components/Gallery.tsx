@@ -1,21 +1,26 @@
 import { useEffect, useState } from "react";
-import type { ProjectImage } from "../content";
 import { asset } from "../router";
 
+export type GalleryImage = { src: string; alt: string; caption?: string };
+
+/** "Approvals from the phone. Demo projects." -> ["Approvals from the phone.", "Demo projects."] */
+function lead(caption: string) {
+  const m = /^(.+?[.!?])\s+(.+)$/.exec(caption);
+  return m ? [m[1], m[2]] : [caption, ""];
+}
+
 /**
- * A colour photo gallery. Click any image to expand it into a full-screen
+ * Photos with captions. Click any image to expand it into a full-screen
  * lightbox with arrow-key navigation. Images that 404 remove themselves,
  * caption and all, so slots can exist before their files do.
+ *
+ * `phone`: one phone screenshot, kept small with the caption beside it.
  */
-export default function Gallery({ images }: { images: ProjectImage[] }) {
+export default function Gallery({ images, phone }: { images: GalleryImage[]; phone?: boolean }) {
   const [broken, setBroken] = useState<Set<number>>(new Set());
   const [active, setActive] = useState<number | null>(null);
 
   const order = images.map((_, i) => i).filter((i) => !broken.has(i));
-
-  function markBroken(i: number) {
-    setBroken((prev) => new Set(prev).add(i));
-  }
 
   function step(dir: 1 | -1) {
     setActive((cur) => {
@@ -41,92 +46,72 @@ export default function Gallery({ images }: { images: ProjectImage[] }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
 
+  const shown = images.map((image, i) => ({ image, i })).filter(({ i }) => !broken.has(i));
+  if (!shown.length) return null;
+
   return (
     <>
-      <div className="md-gallery mt-12 space-y-8">
-        {images.map((image, i) =>
-          broken.has(i) ? null : (
-            <figure key={image.src}>
-              <button
-                type="button"
-                onClick={() => setActive(i)}
-                aria-label={`Expand image: ${image.alt}`}
-                className="group block w-full cursor-zoom-in overflow-hidden border border-rule"
-              >
+      <div className={`md-gallery${phone ? " phone" : ""}${shown.length > 1 ? " multi" : ""}`}>
+        {shown.map(({ image, i }) => {
+          const [b, rest] = phone && image.caption ? lead(image.caption) : ["", ""];
+          return (
+            <figure key={image.src} className={phone ? "shot" : undefined}>
+              <button type="button" onClick={() => setActive(i)} aria-label={`Expand image: ${image.alt}`}>
                 <img
                   src={asset(image.src)}
                   alt={image.alt}
                   loading="lazy"
                   decoding="async"
-                  onError={() => markBroken(i)}
-                  className="w-full object-cover transition duration-500 group-hover:scale-[1.02]"
+                  onError={() => setBroken((prev) => new Set(prev).add(i))}
                 />
               </button>
-              {image.caption && (
-                <figcaption className="mt-3 text-sm text-faint">{image.caption}</figcaption>
-              )}
+              {image.caption &&
+                (phone ? (
+                  <figcaption>
+                    <b>{b}</b>
+                    {rest}
+                  </figcaption>
+                ) : (
+                  <figcaption className="md-caption">{image.caption}</figcaption>
+                ))}
             </figure>
-          ),
-        )}
+          );
+        })}
       </div>
 
       {active !== null && images[active] && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={images[active].alt}
-          onClick={() => setActive(null)}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-4 bg-paper/95 p-4 backdrop-blur-sm sm:p-8"
-        >
-          <button
-            type="button"
-            aria-label="Close"
-            className="absolute right-4 top-4 text-2xl leading-none text-dim transition-colors hover:text-ink"
-          >
+        <div role="dialog" aria-modal="true" aria-label={images[active].alt} onClick={() => setActive(null)} className="lightbox">
+          <button type="button" aria-label="Close" className="lb-close">
             ✕
           </button>
-
           {order.length > 1 && (
             <>
               <button
                 type="button"
                 aria-label="Previous image"
+                className="lb-prev"
                 onClick={(e) => {
                   e.stopPropagation();
                   step(-1);
                 }}
-                className="absolute left-2 top-1/2 -translate-y-1/2 px-3 py-4 text-3xl leading-none text-dim transition-colors hover:text-ink sm:left-6"
               >
                 ‹
               </button>
               <button
                 type="button"
                 aria-label="Next image"
+                className="lb-next"
                 onClick={(e) => {
                   e.stopPropagation();
                   step(1);
                 }}
-                className="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-4 text-3xl leading-none text-dim transition-colors hover:text-ink sm:right-6"
               >
                 ›
               </button>
             </>
           )}
-
-          <img
-            src={asset(images[active].src)}
-            alt={images[active].alt}
-            onClick={(e) => e.stopPropagation()}
-            className="max-h-[82vh] max-w-[92vw] object-contain"
-          />
-          {images[active].caption && (
-            <figcaption
-              onClick={(e) => e.stopPropagation()}
-              className="max-w-xl text-center text-sm text-dim"
-            >
-              {images[active].caption}
-            </figcaption>
-          )}
+          <img src={asset(images[active].src)} alt={images[active].alt} onClick={(e) => e.stopPropagation()} />
+          {images[active].caption && <p onClick={(e) => e.stopPropagation()}>{images[active].caption}</p>}
         </div>
       )}
     </>
