@@ -1,10 +1,20 @@
 # elyesghazel.ch design
 
-The look of elyesghazel.ch, written down so the other sites (ops dashboard,
-lab hub, login pages, small tools) can wear it too.
+The shared look of the elyesghazel sites (ops dashboard, lab hub, login
+pages, small tools), plus the portfolio's own v5 look at the end.
+
+Two layers:
+
+- **The kit** (`design/`) - mono, dense, nearly square. Every tool uses it, and
+  most of this file describes it.
+- **The portfolio** (`elyesghazel-site/`) - since v5 it has its own look on top
+  of the kit's tokens: Geist for words, a circuit-board hero, a spine and pixel
+  pets. Those styles live only in `elyesghazel-site/src/styles*`, never in
+  `design/`, so the tools don't change. See [Portfolio v5](#portfolio-v5).
 
 - `design/tokens.css` - colours (dark and light), type scale, spacing, motion,
-  `@font-face`. The single source of truth. The portfolio imports it directly.
+  `@font-face`. The single source of truth. The portfolio imports it for the
+  mono font and overrides the colours it needs on `html[data-theme]`.
 - `design/fonts/` - JetBrains Mono, variable, latin + latin-ext, normal + italic.
   Self-hosted, OFL licence alongside.
 - `design/components.css` - every component as plain CSS classes, for HTML
@@ -26,10 +36,9 @@ For a plain HTML tool, copy the `design/` folder next to the page and:
 
 ## The idea in one paragraph
 
-Night sky, terminal type, one quiet colour. A black page with a few drifting
-stars, a single monospace family, white for what matters, three greys for
-everything else, and a muted red that only ever marks the one thing you
-should look at. Calm, centered, nothing that moves unless you do. It should
+Terminal type, one quiet colour. A black page, a single monospace family,
+white for what matters, three greys for everything else, and a muted red that
+only ever marks the one thing you should look at. Calm, centered, nothing that moves unless you do. It should
 look like the person runs his own server and solders his own boards, without
 any of the decoration saying so.
 
@@ -107,10 +116,8 @@ stays two characters.
 4 px base: `--sp-1` 4, `-2` 8, `-3` 12, `-4` 16, `-5` 20, `-6` 24, `-8` 32,
 `-10` 40, `-12` 48, `-16` 64, `-20` 80, `-24` 96.
 
-- **Site:** one centered column, 24 px side padding. The portfolio overrides
-  `--measure` to 68 rem and uses 17 px body text on desktop (16 px on phones);
-  running paragraphs stay within 75 characters. The shared default remains 42 rem.
-  Sections 80-112 px apart. Nothing breaks out of the column.
+- **Pages:** one centered column, 24 px side padding, `--measure` 42 rem.
+  Sections 80-112 px apart. (The portfolio has its own grid, see below.)
 - **Tools:** `--measure-wide` 72 rem, `.grid-main` puts a 20 rem side column
   next to the main one from 960 px up. Sections 48 px apart.
 - Corners nearly square: 2 px on controls and tags, 4 px on cards and toasts.
@@ -120,8 +127,8 @@ stays two characters.
 
 ## Components
 
-Class names below are from `components.css`; the portfolio has the same ones
-in `src/styles.css` where it needs them.
+Class names below are from `components.css`. The portfolio does not use them
+since v5.
 
 ### Header and wordmark
 
@@ -214,13 +221,8 @@ it, an optional `.stat-delta` in a status colour. Two per row on a phone.
 
 ### Timeline / log
 
-The thing borrowed from isaaclins.com, done our way: a hairline down the
-left, a 9 px round node per entry. On the portfolio it is grouped by year
-(year sticky on the left), month in `--faint`, one line of what happened plus
-a `--dim` note, kind as a neutral tag; a brighter line fills down the rail as
-you scroll and nodes fill in as it passes them. The newest "now" entry wears
-the accent with a soft halo. In tools (`.log` / `.log-item`) the nodes take
-status colours instead: an event feed.
+A hairline down the left, a 9 px round node per entry, nodes in status
+colours (`.log` / `.log-item`): an event feed.
 
 ### Cards
 
@@ -255,17 +257,8 @@ button to fix it.
 
 ## Motion
 
-Short and plain: 120 ms for colour, 200 ms for underlines and arrow nudges,
-500 ms for the fade-up of sections the first time they scroll in (10 px).
-The starfield drifts at 2-5 px/s with light scroll parallax, and a shooting
-star every few seconds. All of it honours `prefers-reduced-motion`.
-
-## The starfield
-
-Only on the portfolio, fixed behind everything on a canvas. White dots on
-black; in light mode the same field in graphite at about half strength
-(`--star`, `--star-alpha`). Tools don't get it: it belongs to the front page
-and project pages, where there is room to breathe.
+Short and plain: 120 ms for colour, 200 ms for underlines and arrow nudges.
+All of it honours `prefers-reduced-motion`.
 
 ## Do
 
@@ -281,9 +274,66 @@ and project pages, where there is room to breathe.
 
 - No second typeface, no Google Fonts, no icon font. A unicode arrow does it.
 - No gradients (purple or otherwise), glassmorphism, glows, neon or drop shadows on cards.
-- No themed decoration: circuit traces, chip drawings, matrix rain, fake terminals as ornament.
+- No themed decoration in tools: circuit traces, chip drawings, matrix rain,
+  fake terminals as ornament. (The portfolio's board and spine are the one
+  exception, and they carry real content.)
 - No emoji in UI.
 - No pill buttons, no rounded-xl cards, no coloured button fills.
 - Don't use the accent for errors or `--bad` for emphasis.
 - Don't copy isaaclins.com: no giant full-width name, no role/at/now/clock
   strip, no warm paper background, no blinking block cursor.
+
+## Portfolio v5
+
+The front page and the long-form pages of elyesghazel.ch. Dark only, no theme
+toggle. Everything here is site-local (`elyesghazel-site/src/styles.css` and
+`src/styles/{home,article,blocks}.css`); `design/` stays as it is.
+
+### Type and colour
+
+- **Geist** (variable, self-hosted via `@fontsource-variable/geist`) for
+  headings and text, **JetBrains Mono** from the kit for labels, meta, code
+  and anything that is data. No external font requests.
+- Black page, `--ink` white, `--body` `#d4d4d4`, `--dim` `#9a9a9a`, `--faint`
+  `#8a8a8a` (captions and meta never go darker), hairlines `#1a1a1a` to `#333`.
+- One accent, the muted copper red `#c47070`: section labels (`// work`), the
+  "new post" pill, the current outline item, h2 numbers, spine pulses.
+- Rounded but not soft: 10 px on media and code, 12 px on cards, 999 px only on
+  the pill and tags.
+
+### The board, the spine and the pets
+
+- **Hero board:** a canvas PCB behind the hero. Chips are the real things I
+  run (perch, mail, git+ci, backups, SlidePlate, ...) and talk to each other
+  with pulses; hovering one shows what it is.
+- **Spine:** one SVG trace that leaves the board and runs down the left edge,
+  branching into every project, every "also built" row, the posts, the about
+  block and the contact address. On posts and projects it taps the tl;dr
+  (`00`) and every h2 (`01`, `02`, ...), and its fill is the reading progress.
+- **Pets:** small pixel-art parts (a relay, a capacitor, a fuse, a 7-segment
+  display, ...) sitting on edges around the page. Click one and it says
+  something. On post pages they sit beside the text, never on it. No purple in
+  their palette.
+- One rAF loop per page (`lib/ticker.ts`), paused offscreen and in hidden tabs,
+  DPR capped at 2, pixel art drawn with smoothing off. With
+  `prefers-reduced-motion` everything is drawn once and stays still. Each page
+  starts its effects in an effect and tears them down on route change.
+
+### Reading text
+
+- Prose 18 px (17 px on phones), line height 1.75, `#dadada`, about 64
+  characters wide, paragraphs 1.4em apart, `text-wrap: pretty`; headings
+  `text-wrap: balance`.
+- The paragraph after the tl;dr is the lead: 20 px and brighter.
+- h2 gets 2.6em above it and a mono accent number that matches its spine pad.
+- `>` quotes are pull quotes: larger sans with an accent hairline on the left,
+  no box. Callouts (`[!note]`, `[!tip]`, ...) are boxes with a coloured left
+  bar.
+- Inline code wraps on phones. Phone screenshots (`gallery phone`) sit at
+  240 px (150 px on phones) with the caption beside them.
+
+### Motion
+
+Hover nudges (150-200 ms), the board's pulses, the spine filling as you read,
+and a short stagger when the hero first appears. No scroll fade-ins.
+
