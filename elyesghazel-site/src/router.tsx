@@ -5,7 +5,7 @@ import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
  *
  * Paths inside the app are always written root-relative ("/projects/x"). The
  * build can live under a subpath (Vite's `base`, e.g. a preview at
- * /portfolio/redesign-v3/), so everything that touches the URL bar goes
+ * /portfolio/redesign-v5/), so everything that touches the URL bar goes
  * through `href()` and `usePath()`, which add and strip that prefix.
  */
 
@@ -63,6 +63,8 @@ type LinkProps = {
   children: ReactNode;
   onClick?: () => void;
   "aria-current"?: "page" | "location" | undefined;
+  "aria-label"?: string;
+  [data: `data-${string}`]: string | undefined;
 };
 
 /** A real <a href> - middle-click, ctrl-click and crawlers all still work. */
