@@ -1,66 +1,86 @@
 import { formatDate, posts, type Post } from "../markdown/load";
-import Article from "./Article";
-import Img from "./Img";
+import Article, { Card } from "./Article";
 import Link from "../router";
 
+/** The next older post, or the newest other one when this is the oldest. */
+export function olderThan(post: Post) {
+  const i = posts.indexOf(post);
+  return posts[i + 1] ?? posts.find((p) => p !== post);
+}
+
+/** The other post that shares the most tags, never this one or `skip`. */
+function related(post: Post, skip?: Post) {
+  const pool = posts.filter((p) => p !== post && p !== skip);
+  const score = (p: Post) => p.tags.filter((t) => post.tags.includes(t)).length;
+  const best = pool.reduce<Post | undefined>((a, p) => (!a || score(p) > score(a) ? p : a), undefined);
+  if (!best) return undefined;
+  const shared = best.tags.find((t) => post.tags.includes(t));
+  return { post: best, kicker: shared ? `also on ${shared}` : "another post" };
+}
+
 export default function PostView({ post }: { post: Post }) {
-  const index = posts.indexOf(post);
-  const newer = posts[index - 1];
-  const older = posts[index + 1];
+  const older = olderThan(post);
+  const rel = related(post, older);
+  const first = post.tags[0] ?? "this";
 
   return (
     <Article
+      id={post.slug}
+      current="writing"
       back={{ to: "/blog", label: "all posts" }}
       meta={
         <>
-          <time dateTime={post.date} className="text-ink">
-            {formatDate(post.date)}
-          </time>{" "}
-          · {post.minutes} min read
+          <time dateTime={post.date}>{formatDate(post.date)}</time> · {post.minutes} min read
         </>
       }
       title={post.title}
       summary={post.summary}
       tags={post.tags}
+      cover={post.cover ? { src: post.cover, alt: post.title } : undefined}
       body={post.body}
+      minutes={post.minutes}
+      pets={{
+        cover: [post.title, `${formatDate(post.date)}, ${post.minutes} min read`, `filed under ${post.tags.slice(0, 3).join(", ")}`],
+        term: ["the copy button takes only the $ lines", "comments stay behind", `more ${first} in the tags up top`],
+        end: ["zzz", "end of the post", older ? `next up: ${older.title}` : "that was the last one"],
+        next: older ? [`${posts.indexOf(older) > posts.indexOf(post) ? "older" : "newest"}: ${older.title}`, `${formatDate(older.date)}, ${older.minutes} min`] : undefined,
+      }}
       after={
         <>
-          <p className="text-xs uppercase tracking-[var(--tracking-label)] text-faint">keep reading</p>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            {older && <Next post={older} label="older" />}
-            {newer && <Next post={newer} label="newer" />}
-          </div>
-          <p className="mt-6 text-sm">
-            <Link to="/blog" className="link">
-              all {posts.length} posts <span aria-hidden className="arr arr-r">&rarr;</span>
+          <div className="more-hd">
+            <span className="label">// keep reading</span>
+            <Link to="/blog" className="mono">
+              all {posts.length} posts →
             </Link>
-          </p>
+          </div>
+          <div className="cards">
+            {older && (
+              <Card
+                first
+                to={`/blog/${older.slug}`}
+                img={older.cover}
+                kicker={`${posts.indexOf(older) > posts.indexOf(post) ? "older" : "newest"} · ${formatDate(older.date)} · ${older.minutes} min`}
+                title={older.title}
+                text={older.summary}
+                cta="Read post"
+              />
+            )}
+            {rel && (
+              <Card
+                to={`/blog/${rel.post.slug}`}
+                img={rel.post.cover}
+                kicker={`${rel.kicker} · ${formatDate(rel.post.date)} · ${rel.post.minutes} min`}
+                title={rel.post.title}
+                text={rel.post.summary}
+                cta="Read post"
+              />
+            )}
+          </div>
+          <Link to="/blog" className="backall">
+            ← back to all {posts.length} posts
+          </Link>
         </>
       }
     />
-  );
-}
-
-function Next({ post, label }: { post: Post; label: string }) {
-  return (
-    <Link to={`/blog/${post.slug}`} className="card group flex gap-4 overflow-hidden p-3">
-      <div className="cover aspect-square w-20 shrink-0 overflow-hidden rounded-[var(--radius-1)]">
-        {post.cover ? (
-          <Img src={post.cover} alt="" className="h-full w-full object-cover" />
-        ) : (
-          <div className="cover-type min-h-0 p-2 text-sm">
-            <span className="text-faint">//</span>
-          </div>
-        )}
-      </div>
-      <div className="min-w-0 py-1">
-        <span className="text-xs text-faint">
-          {label} · {formatDate(post.date)}
-        </span>
-        <span className="mt-1 line-clamp-2 block text-sm text-ink">
-          <span className="link">{post.title}</span>
-        </span>
-      </div>
-    </Link>
   );
 }

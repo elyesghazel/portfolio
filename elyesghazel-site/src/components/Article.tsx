@@ -1,68 +1,20 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Tokens } from "marked";
 import { md, slugify } from "../md/parse";
 import Markdown from "../md/Markdown";
-import Header from "./Header";
-import Footer from "./Footer";
-import Link from "../router";
+import Nav from "./Nav";
+import Foot from "./Foot";
+import Link, { asset } from "../router";
+import { useFx } from "./Fx";
+import { startPost, type PostPets } from "../fx/spine-post";
 
-type Heading = { text: string; id: string };
+type Heading = { text: string; id: string; num: string };
 
-/** Which heading is under the header, and how far through the article we are. */
-function useReading(toc: Heading[], body: RefObject<HTMLDivElement | null>) {
-  const [active, setActive] = useState<string | null>(null);
-  const [progress, setProgress] = useState(0);
+const plain = (html: string) => html.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"');
 
-  useEffect(() => {
-    let queued = false;
-    const update = () => {
-      queued = false;
-      const line = 140;
-      let current: string | null = null;
-      for (const h of toc) {
-        const el = document.getElementById(h.id);
-        if (el && el.getBoundingClientRect().top <= line) current = h.id;
-      }
-      setActive(current);
-      const box = body.current?.getBoundingClientRect();
-      if (box) {
-        const done = (window.innerHeight * 0.5 - box.top) / box.height;
-        setProgress(Math.max(0, Math.min(1, done)));
-      }
-    };
-    const onScroll = () => {
-      if (!queued) {
-        queued = true;
-        requestAnimationFrame(update);
-      }
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [toc, body]);
-
-  return { active, progress };
-}
-
-/** Click any picture in the post to see it full size. */
-function useZoom(body: RefObject<HTMLDivElement | null>) {
+/** Click any picture in the text to see it full size. */
+function useZoom() {
   const [zoom, setZoom] = useState<{ src: string; alt: string } | null>(null);
-
-  useEffect(() => {
-    const root = body.current;
-    if (!root) return;
-    const onClick = (e: MouseEvent) => {
-      const img = (e.target as HTMLElement).closest<HTMLImageElement>(".md-img img");
-      if (img) setZoom({ src: img.currentSrc || img.src, alt: img.alt });
-    };
-    root.addEventListener("click", onClick);
-    return () => root.removeEventListener("click", onClick);
-  }, [body]);
-
   useEffect(() => {
     if (!zoom) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setZoom(null);
@@ -73,150 +25,169 @@ function useZoom(body: RefObject<HTMLDivElement | null>) {
       document.body.style.overflow = "";
     };
   }, [zoom]);
-
-  return { zoom, close: () => setZoom(null) };
+  return { zoom, setZoom };
 }
 
 type Props = {
+  /** Remounts the page effects per route. */
+  id: string;
+  current: string;
   back: { to: string; label: string };
-  /** Small line above the title. */
+  /** The mono line above the title. */
   meta: ReactNode;
   title: string;
   summary: string;
   /** Extra block under the summary, e.g. a project's role/when/link row. */
   facts?: ReactNode;
   tags: string[];
+  cover?: { src: string; alt: string };
   body: string;
   highlight?: boolean;
-  /** Under the article, the "keep reading" area. */
+  minutes: number;
+  pets: PostPets;
+  /** Under the article: the "keep reading" area. Must contain #older. */
   after: ReactNode;
 };
 
 /**
- * The long-form page used by posts and project write-ups: title block, then
- * a sticky outline on the left (fold-out on a phone) and the text.
+ * The long-form page used by posts and project write-ups: header, cover,
+ * tl;dr, the text with a numbered pad per section on the spine, and an
+ * outline rail on wide screens that tracks where you are.
  */
-export default function Article({ back, meta, title, summary, facts, tags, body, highlight, after }: Props) {
-  const bodyRef = useRef<HTMLDivElement | null>(null);
+export default function Article({ id, current, back, meta, title, summary, facts, tags, cover, body, highlight, minutes, pets, after }: Props) {
+  const bodyRef = useRef<HTMLElement | null>(null);
+  const { zoom, setZoom } = useZoom();
 
-  const toc = useMemo<Heading[]>(
-    () =>
-      md
-        .lexer(body)
-        .filter((t): t is Tokens.Heading => t.type === "heading" && (t as Tokens.Heading).depth === 2)
-        .map((h) => ({ text: h.text, id: slugify(md.parseInline(h.text) as string) })),
-    [body],
-  );
+  const toc = useMemo<Heading[]>(() => {
+    const tokens = md.lexer(body);
+    const out: Heading[] = [];
+    if (tokens.some((t) => t.type === "blockquote" && /^\s*\[!tldr\]/i.test((t as Tokens.Blockquote).text)))
+      out.push({ text: "tl;dr", id: "tldr", num: "00" });
+    tokens
+      .filter((t): t is Tokens.Heading => t.type === "heading" && (t as Tokens.Heading).depth === 2)
+      .forEach((h, i) => {
+        const html = md.parseInline(h.text) as string;
+        out.push({ text: plain(html), id: slugify(html), num: String(i + 1).padStart(2, "0") });
+      });
+    return out;
+  }, [body]);
 
-  const { active, progress } = useReading(toc, bodyRef);
-  const { zoom, close } = useZoom(bodyRef);
+  const fx = useFx((svg, layer, ticker) => startPost(svg, layer, pets, minutes, ticker), id);
 
   return (
-    <div id="top" className="min-h-screen">
-      <Header variant="project" />
-      <div aria-hidden className="read-bar" style={{ transform: `scaleX(${progress})` }} />
-
-      <main className="mx-auto max-w-[var(--measure)] px-4 pb-4 sm:px-6">
-        <article className="pt-8 md:pt-16">
-          <header className="lg:pl-[calc(13rem+3rem)]">
-            <Link to={back.to} className="text-sm text-dim transition-colors hover:text-ink">
-              <span aria-hidden>&larr;</span> {back.label}
+    <>
+      {fx}
+      <Nav current={current} />
+      <main className="wrap" id="top">
+        <div className="rail-c article">
+          <header className="head">
+            <Link to={back.to} className="back" data-ref="J0" data-kind="back">
+              <span aria-hidden="true">←</span> {back.label}
             </Link>
-            <p className="mt-6 text-sm text-faint tabular-nums sm:mt-8">
-              {meta}
-              {toc.length > 0 && ` · ${toc.length} parts`}
-            </p>
-            <h1 className="mt-4 max-w-[22ch] text-[length:var(--fs-2xl)] leading-[var(--lh-tight)] tracking-tight text-ink lg:text-[length:var(--fs-3xl)]">
-              {title}
-            </h1>
-            <p className="mt-5 max-w-[42rem] text-[length:var(--fs-md)] leading-relaxed text-dim">{summary}</p>
+            <span className="meta mono">{meta}</span>
+            <h1>{title}</h1>
+            <p className="sum">{summary}</p>
             {facts}
-            <div className="mt-5 flex flex-wrap gap-1.5 lg:hidden">
-              {tags.map((tag) => (
-                <span key={tag} className="tag">
-                  {tag}
-                </span>
-              ))}
-            </div>
+            {tags.length > 0 && (
+              <ul className="tags" aria-label="tags">
+                {tags.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+            )}
           </header>
 
-          <div className="mt-8 border-t border-rule pt-8 sm:mt-10 sm:pt-10 lg:grid lg:grid-cols-[13rem_1fr] lg:gap-12">
-            <aside className="lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:self-start">
-              {toc.length > 0 && (
-                <>
-                  <details className="card mb-8 p-4 lg:hidden">
-                    <summary className="cursor-pointer text-sm text-ink">
-                      on this page <span className="text-faint">· {toc.length} parts</span>
-                    </summary>
-                    <Outline toc={toc} active={active} />
-                  </details>
+          <article
+            className="prose"
+            id="prose"
+            ref={bodyRef}
+            onClick={(e) => {
+              const img = (e.target as HTMLElement).closest<HTMLImageElement>(".md-img img, .cover img");
+              if (img) setZoom({ src: img.currentSrc || img.src, alt: img.alt });
+            }}
+          >
+            {cover && (
+              <figure className="cover" id="cover">
+                <img src={asset(cover.src)} alt={cover.alt} decoding="async" />
+              </figure>
+            )}
+            <Markdown source={body} highlight={highlight} />
+            <div className="end" id="end" data-sec="EOF" data-title="end of post">
+              <span>end of post</span>
+            </div>
+          </article>
 
-                  <nav aria-label="On this page" className="hidden lg:block">
-                    <p className="text-xs uppercase tracking-[var(--tracking-label)] text-faint">on this page</p>
-                    <Outline toc={toc} active={active} />
-                    <p className="mt-4 text-xs text-faint tabular-nums">{Math.round(progress * 100)}% read</p>
-                  </nav>
-                </>
-              )}
-
-              <div className={`hidden lg:block ${toc.length > 0 ? "mt-8 border-t border-rule pt-6" : ""}`}>
-                <p className="text-xs uppercase tracking-[var(--tracking-label)] text-faint">tags</p>
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {tags.map((tag) => (
-                    <span key={tag} className="tag">
-                      {tag}
-                    </span>
-                  ))}
+          {toc.length > 0 && (
+            <aside className="toc" id="toc" aria-label="On this page">
+              <div className="toc-in" id="tocin">
+                <div className="toc-hd" id="tochd">
+                  <span className="label">// on this page</span>
                 </div>
-                <a href="#top" className="mt-6 inline-block text-sm text-dim hover:text-ink">
-                  back to top <span aria-hidden>&uarr;</span>
+                <ol id="toclist">
+                  {toc.map((h) => (
+                    <li key={h.id}>
+                      <a href={`#${h.id}`}>
+                        <i>{h.num}</i>
+                        <span>{h.text}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+                <div className="toc-ft">
+                  <div className="meter">
+                    <i id="meter" />
+                  </div>
+                  <p>
+                    <span>
+                      <b id="pct">0%</b> read
+                    </span>
+                    <span id="left">{minutes} min left</span>
+                  </p>
+                </div>
+                <a className="top" href="#top">
+                  back to top ↑
                 </a>
               </div>
             </aside>
+          )}
+        </div>
 
-            <div ref={bodyRef} className="post-body min-w-0">
-              <Markdown source={body} highlight={highlight} />
-            </div>
-          </div>
-        </article>
-
-        <nav className="mt-20 sm:mt-24 lg:pl-[calc(13rem+3rem)]" aria-label="More">
+        <section className="rail-c more" id="more">
           {after}
-        </nav>
-
-        <Footer />
+          <Foot />
+        </section>
       </main>
 
       {zoom && (
-        <button
-          type="button"
-          onClick={close}
-          aria-label="Close image"
-          className="fixed inset-0 z-[100] flex cursor-zoom-out items-center justify-center bg-paper/95 p-4 backdrop-blur-sm sm:p-10"
-        >
-          <img src={zoom.src} alt={zoom.alt} className="max-h-full max-w-full object-contain" />
+        <button type="button" onClick={() => setZoom(null)} aria-label="Close image" className="lightbox zoom">
+          <img src={zoom.src} alt={zoom.alt} />
         </button>
       )}
-    </div>
+    </>
   );
 }
 
-function Outline({ toc, active }: { toc: Heading[]; active: string | null }) {
+/** A card in the "keep reading" row. `first` gets the spine branch (#older). */
+export function Card({ first, to, img, kicker, title, text, cta }: { first?: boolean; to: string; img?: string; kicker: string; title: string; text: string; cta: string }) {
   return (
-    <ol className="mt-3 grid gap-0.5 text-sm">
-      {toc.map((h, i) => (
-        <li key={h.id}>
-          <a
-            href={`#${h.id}`}
-            className={`toc-item ${active === h.id ? "is-active" : ""}`}
-            aria-current={active === h.id ? "location" : undefined}
-          >
-            <span className="tabular-nums text-faint">{String(i + 1).padStart(2, "0")}</span>
-            <span>{h.text}</span>
-          </a>
-        </li>
-      ))}
-    </ol>
+    <article className="pcard" id={first ? "older" : undefined} data-ref={first ? "J1" : undefined} data-kind={first ? "card" : undefined}>
+      <div className={img ? "ph" : "ph type"} aria-hidden={img ? undefined : "true"}>
+        {img ? <img src={asset(img)} alt="" loading="lazy" decoding="async" /> : "//"}
+      </div>
+      <div className="tx">
+        <span className="mono">{kicker}</span>
+        <h3>
+          <Link to={to} className="pl">
+            {title}
+          </Link>
+        </h3>
+        <p>{text}</p>
+        <div className="acts">
+          <Link to={to} className="act">
+            {cta} <span className="ar" aria-hidden="true">→</span>
+          </Link>
+        </div>
+      </div>
+    </article>
   );
 }
-
