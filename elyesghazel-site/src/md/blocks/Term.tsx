@@ -12,7 +12,7 @@ export default function Term({ source, title }: { source: string; title?: string
     <figure className="md-tool md-code md-term">
       <figcaption className="md-code-head">
         <span>{title ?? "terminal"}</span>
-        {commands.length > 0 && <Copy text={commands.join("\n")} label="copy commands" />}
+        {commands.length > 0 && <Copy text={commands.join("\n")} />}
       </figcaption>
       <pre>
         <code>

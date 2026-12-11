@@ -11,7 +11,8 @@ import { href as withBase } from "../router";
  *   ```flow           diagram (mermaid syntax), themed to the site
  *   ```bars           horizontal bar chart
  *   ```stats          a row of big numbers
- *   ```gallery        photos with captions and a lightbox
+ *   ```gallery        photos with captions and a lightbox; `gallery phone`
+ *                     shows one phone screenshot small, caption beside it
  *   ```term           terminal transcript ("$ " lines are commands)
  *   ```sh title=x     any other code block; gets a filename and a copy button
  * The block syntaxes are documented in src/markdown/README.md.
@@ -96,7 +97,8 @@ md.use({
       const html = this.parser.parseInline(tokens);
       const id = slugify(html);
       if (depth === 2) {
-        return `<h2 id="${id}" class="section-label md-h2"><span class="slashes" aria-hidden="true">//</span>${html}</h2>`;
+        // the number ("01") is a CSS counter; the article spine numbers its pads the same way
+        return `<h2 id="${id}" class="md-h2">${html}</h2>`;
       }
       return `<h${depth} id="${id}" class="md-h${depth}">${html}</h${depth}>`;
     },

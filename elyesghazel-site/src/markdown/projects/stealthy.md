@@ -11,7 +11,7 @@ url: https://github.com/elyesghazel/stealthy-firmware
 ---
 
 ```gallery
-/stealthy-hand.jpg | The finished Stealthy badge held in one hand | From an empty repo to a board I can hold: the finished badge, running its own firmware.
+/stealthy-hand.webp | The finished Stealthy badge held in one hand | From an empty repo to a board I can hold: the finished badge, running its own firmware.
 ```
 
 I wanted to understand how **wireless attacks** actually work at the packet level, so instead of buying a tool I built one. Stealthy is a pocket security-research badge built on an ++ESP32-S3++: a circuit board I designed myself, a ++2.13" e-ink screen++, four buttons, an infrared unit, and firmware I wrote in **C++** starting from an empty repository. Board, code and case, about a month from nothing to a thing I can hold in my hand and use.
