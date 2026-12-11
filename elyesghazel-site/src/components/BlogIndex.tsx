@@ -1,40 +1,55 @@
-import { posts } from "../markdown/load";
-import Header from "./Header";
-import Footer from "./Footer";
-import PostList from "./PostList";
-import Link from "../router";
+import Nav from "./Nav";
+import Foot from "./Foot";
+import { PostRow } from "./Home";
+import { useFx } from "./Fx";
+import { startIndex } from "../fx/index-pets";
+import { formatDate, posts } from "../markdown/load";
+import { writingIntro } from "../content";
 
 export default function BlogIndex() {
+  const newest = posts[0];
+  const fx = useFx(
+    (_svg, layer, ticker) =>
+      startIndex(
+        layer,
+        {
+          cee: newest ? [`new post: ${newest.title}`, `${posts.length} posts so far`, `newest from ${formatDate(newest.date)}`] : [],
+          volt: ["zzz", "that's all of them", "more when I build the next thing"],
+        },
+        ticker,
+      ),
+    "blog",
+  );
+  const years = [...new Set(posts.map((p) => p.date.slice(0, 4)))];
+
   return (
-    <div id="top" className="min-h-screen">
-      <Header variant="project" />
-      <main className="mx-auto max-w-[var(--measure)] px-4 sm:px-6 pb-4">
-        <section className="pt-12 md:pt-20">
-          <Link to="/" className="text-sm text-dim transition-colors hover:text-ink">
-            <span aria-hidden>&larr;</span> home
-          </Link>
-          <p className="section-label mt-10">
-            <span className="slashes" aria-hidden>
-              //
-            </span>
-            blog
-            <span className="aside">
-              {posts.length} {posts.length === 1 ? "post" : "posts"}
-            </span>
-          </p>
-          <h1 className="mt-6 text-[length:var(--fs-2xl)] leading-[var(--lh-tight)] tracking-tight text-ink">
-            Notes from the workbench
-          </h1>
-          <p className="mt-5 max-w-[34rem] text-[length:var(--fs-md)] leading-relaxed">
-            Write-ups of things I set up, built or broke. Mostly self-hosting, hardware and the
-            tools around them.
-          </p>
-          <div className="mt-12">
-            <PostList posts={posts} />
-          </div>
-        </section>
-        <Footer />
+    <>
+      {fx}
+      <Nav current="writing" />
+      <main className="wrap" id="top">
+        <div className="rail-c blog">
+          <header className="head">
+            <span className="label">// {writingIntro.label}</span>
+            <h1>{writingIntro.title}</h1>
+            <p className="sum">
+              What I built, what broke and what I would do differently. {posts.length} posts, newest first.
+            </p>
+          </header>
+          {years.map((y) => (
+            <section key={y} className="year">
+              <h2 className="mono">{y}</h2>
+              <div className="posts" id={y === years[0] ? "postlist" : undefined}>
+                {posts
+                  .filter((p) => p.date.startsWith(y))
+                  .map((p) => (
+                    <PostRow key={p.slug} post={p} summary />
+                  ))}
+              </div>
+            </section>
+          ))}
+          <Foot />
+        </div>
       </main>
-    </div>
+    </>
   );
 }
