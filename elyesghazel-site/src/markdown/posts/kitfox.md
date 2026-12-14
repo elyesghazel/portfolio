@@ -67,11 +67,11 @@ So I would not tell you "screenshots are dead". They are the right tool when the
 
 A tool that only prints text would be boring to demo and a bit unsettling to run on your own browser. So kitfox draws a **second cursor** into the page: a ring where it clicks, a small caption of the current action, a glow while it works. It is a closed shadow root that ignores pointer events, so it never gets in the way of the page.
 
-![The agent cursor over a page](/kitfox-overlay.jpg "The agent's cursor and caption, drawn inside the page")
+![The agent cursor over a page](/kitfox-agent-cursor.jpg "The agent's cursor and caption, drawn inside the page")
 
 It can also record the session as video. The clip below is the agent playing [2048](https://play2048.co/) on my laptop with nothing but snapshots and key presses.
 
-![kitfox playing 2048](/kitfox-2048.gif "2048, played over text snapshots")
+![kitfox playing 2048](/kitfox-2048-demo.gif "2048, played over text snapshots")
 
 ## A safe profile by default
 
