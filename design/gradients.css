@@ -1,0 +1,33 @@
+/*
+ * Optional gradient set. NOT part of the default look: link it only on a page that wants one.
+ *   <link rel="stylesheet" href="gradients.css">
+ *   <div class="grad grad-riptide">
+ * .grad-NAME = shaped gradient + grain. var(--grad-NAME) = the five stops, for your own direction:
+ *   linear-gradient(135deg, var(--grad-riptide))
+ * Palettes and names: Lutz (@lutzvis), gradientarchive.com. The CSS shapes are our own approximation.
+ */
+:root {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E");
+  --grad-blue-crossing: #d7ecf4, #4577d2, #1a42ac, #133495, #0a0b0f;
+  --grad-hot-silk: #f6af56, #d8473f, #a61446, #7c0639, #120023;
+  --grad-venom: #e7f8dd, #5bee79, #1bab56, #0d6236, #010806;
+  --grad-rose-flare: #f7f2f2, #f6a2c2, #cd6fc7, #7846d2, #382da8;
+  --grad-riptide: #d8f5f3, #3ea3e1, #2475c4, #1a5cac, #080d14;
+  --grad-molten-edge: #ebae39, #c32c53, #9d2a69, #2e1e91, #05020d;
+  --grad-fever-silk: #f9b4c2, #e2618b, #bb6461, #ac2161, #6a2e27;
+  --grad-neon-layers: #eb863d, #b42986, #7e29b6, #4b1ad3, #140357;
+  --grad-polar-glass: #a8f69b, #82b367, #a33ea2, #0b6047, #172f4c;
+  --grad-blue-dream: #b8ddfb, #678ff2, #1a57df, #8c5b8f, #0f1f4b;
+}
+
+.grad { background-blend-mode: overlay, normal, normal, normal, normal; }
+.grad-blue-crossing { background-color: #0a0b0f; background-image: var(--grain), linear-gradient(to bottom left, transparent 74%, #4577d2 84%, #133495), linear-gradient(#133495, #1a42ac 30%, #4577d2 56%, #d7ecf4 68%, #4fc39a 72%, #0a0b0f 78%); }
+.grad-hot-silk { background-color: #120023; background-image: var(--grain), linear-gradient(195deg, #f6af56, #d8473f 9%, #120023 20%, #e8782f 30%, #a61446 36%, #f0706a 43%, #120023 54%, #120023 66%, #a61446 76%, #120023 82%, #7c0639 90%, #d8473f); }
+.grad-venom { background-color: #010806; background-image: var(--grain), radial-gradient(130% 55% at 100% 52%, #e7f8dd, #5bee79 22%, transparent 62%), radial-gradient(90% 60% at 5% 35%, #010806 25%, transparent 70%), radial-gradient(120% 45% at 20% 92%, #010806 30%, transparent 72%), linear-gradient(160deg, #010806, #1bab56 35%, #5bee79 55%, #1bab56 70%, #0d6236); }
+.grad-rose-flare { background-color: #382da8; background-image: var(--grain), radial-gradient(130% 55% at 50% 112%, #f7f2f2 58%, #f6a2c2 62%, #382da8 68%, #7846d2 74%, #cd6fc7 82%, #f6a2c2 90%, #f7f2f2 116%); }
+.grad-riptide { background-color: #080d14; background-image: var(--grain), linear-gradient(140deg, #080d14 8%, #1a5cac 24%, #3ea3e1 34%, #1a5cac 42%, #d8f5f3 56%, #3ea3e1 64%, #2475c4 71%, #080d14 84%); }
+.grad-molten-edge { background-color: #05020d; background-image: var(--grain), radial-gradient(75% 90% at 0% 25%, #2e1e91 30%, #9d2a69 62%, #c32c53 78%, #ebae39 96%, transparent 108%), radial-gradient(90% 70% at 100% 90%, #05020d 55%, #2e1e91 85%, transparent), linear-gradient(#c32c53, #2e1e91); }
+.grad-fever-silk { background-color: #6a2e27; background-image: var(--grain), linear-gradient(65deg, #6a2e27, transparent 40%), linear-gradient(112deg, #ac2161 10%, #f9b4c2 24%, #ac2161 40%, #e2618b 58%, #ac2161 70%, #f9b4c2 90%, #bb6461); }
+.grad-neon-layers { background-color: #140357; background-image: var(--grain), radial-gradient(150% 90% at 100% 118%, #b42986, #4b1ad3 30%, #140357 45%, transparent 45.4%), radial-gradient(160% 110% at 110% 108%, #140357 28%, #4b1ad3 58%, transparent 58.4%), radial-gradient(140% 90% at 100% 90%, #4b1ad3 45%, #7e29b6 76%, transparent 76.4%), linear-gradient(135deg, #eb863d 8%, #b42986 22%, #140357 40%); }
+.grad-polar-glass { background-color: #172f4c; background-image: var(--grain), repeating-linear-gradient(90deg, rgb(0 0 0 / .45), transparent 4%, rgb(255 255 255 / .12) 14%, transparent 22%, rgb(0 0 0 / .45) 25%), linear-gradient(#a33ea2 10%, #172f4c 34%, #82b367 56%, #a8f69b 66%, #172f4c 80%, #0b6047); }
+.grad-blue-dream { background-color: #0f1f4b; background-image: var(--grain), linear-gradient(158deg, #b8ddfb 24%, #678ff2 36%, #1a57df 42%, #0f1f4b 56%, #678ff2 68%, #f5c6ee 73%, #8c5b8f 82%, #0f1f4b); }

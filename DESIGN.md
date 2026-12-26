@@ -260,6 +260,13 @@ button to fix it.
 Short and plain: 120 ms for colour, 200 ms for underlines and arrow nudges.
 All of it honours `prefers-reduced-motion`.
 
+## Gradients
+
+Optional, not part of the default look: no page needs one, and tools don't use
+them. `design/gradients.css` has ten (`.grad.grad-riptide`, stops in
+`--grad-riptide`), previewed in `design/gradients.html`. For a hero, cover or
+promo where a picture would otherwise go. One per page.
+
 ## Do
 
 - Start from black (or `#fafafa`), mono, one column. Add only what earns it.
@@ -273,7 +280,7 @@ All of it honours `prefers-reduced-motion`.
 ## Don't
 
 - No second typeface, no Google Fonts, no icon font. A unicode arrow does it.
-- No gradients (purple or otherwise), glassmorphism, glows, neon or drop shadows on cards.
+- No gradients by default (the one opt-in set is [Gradients](#gradients)), glassmorphism, glows, neon or drop shadows on cards.
 - No themed decoration in tools: circuit traces, chip drawings, matrix rain,
   fake terminals as ornament. (The portfolio's board and spine are the one
   exception, and they carry real content.)
