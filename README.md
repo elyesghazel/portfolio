@@ -90,12 +90,17 @@ docker run --rm -v "$PWD/elyesghazel-site":/app -w /app node:22-slim \
 
 Multi-stage `Dockerfile` (node:22 build → nginx:alpine), fronted by Traefik.
 Production is the `web-main-site` container, built from the checkout in
-`/opt/docker/websites/main-site`. A push to `main` on Forgejo runs
-`.forgejo/workflows/deploy.yml`, which pulls that checkout and runs:
+`/opt/docker/websites/main-site`. Push to `main` and it is live within about 6 minutes:
+`main-site-deploy.timer` on the server looks every 5 minutes, builds the pushed commit (not the
+checkout) and swaps the container. A failed build keeps the old version online.
 
 ```sh
-docker compose up -d --build
+journalctl -u main-site-deploy -n 20                  # what happened
+sudo systemctl start main-site-deploy                 # deploy now instead of waiting
 ```
+
+The script is `/opt/docker/scripts/main-site-deploy.sh`. A container built by hand is replaced by
+what is on `main` at the next check.
 
 For a preview under a subpath (the lab hub), use
 `elyesghazel-site/scripts/build-lab.sh /portfolio/<name>/`.
