@@ -55,7 +55,7 @@ flowchart TD
 
 The hardware is the part I am proudest of. I designed the whole ++PCB in KiCad++ - schematic, footprints, layout - with the ++ESP32-S3++ at the centre, e-ink over ++SPI++, an infrared LED, four tactile buttons, status LEDs, battery input, and a ++physical kill switch++ wired straight into the VCC line so the device is genuinely dead when it's off. The ++USB-C++ port went in horizontally with the two ++5.1 kΩ resistors++ on the CC pins that modern chargers demand before they will deliver any power.
 
-Revision one taught me what revision two fixed. The first regulator, an ++AMS1117++, sagged under current spikes, so I replaced it with a ++Microchip TC1262++ that has a far smaller dropout, patched it in with ++bodge wires++ to prove it, then spun a cleaner board. A ++boost converter++ is planned to feed the 1-3 W infrared LED the current it wants without dragging the ESP32 into a brown-out.
+The first regulator, an ++AMS1117++, sagged under current spikes, so I replaced it with a ++Microchip TC1262++ that has a far smaller dropout. It didn't fit the footprint, so I patched it in with a ++bodge wire++, and that's the board I still use. A ++boost converter++ is planned to feed the 1-3 W infrared LED the current it wants without dragging the ESP32 into a brown-out.
 
 ```gallery
 /stealthy-schematic.jpg | The Stealthy schematic showing the display, input and power circuits | The electrical side: ESP32-S3, SPI display, infrared, buttons and the power path.
@@ -74,7 +74,7 @@ flowchart TD
   boot[Boot-time brown-out workaround] --> stable
 ```
 
-> [!note] The boot workaround did not replace the power redesign. The regulator change and lower display load mattered too. Firmware and hardware had to meet in the middle.
+> [!note] The boot workaround did not replace the power fix. The regulator change and lower display load mattered too. Firmware and hardware had to meet in the middle.
 
 ## The case, and the jokes
 
