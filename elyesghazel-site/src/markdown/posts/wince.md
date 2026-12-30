@@ -51,7 +51,7 @@ First it does that with both sounds before the point, or both after it. That sho
 
 With this part added, the same training time took the score for telling a bad cut from none from 0.67 to 0.93, where 1.0 is perfect and 0.5 is guessing.
 
-It has a blind spot, and I only saw it while we were making the video. A cut of **exactly half a beat** is not caught. It lands on a note that is there anyway. At half a beat wince scored it 0.02 to 0.05, at 0.7 of a beat 0.99.
+It has a blind spot, and I only saw it while we were making the video. In that song, a cut of **exactly half a beat** is not caught. It lands on a note that is there anyway. wince scored it 0.14 at most, and 0.99 for a cut of 0.7 beats.
 
 ## What went wrong first
 
