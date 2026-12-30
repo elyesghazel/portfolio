@@ -1,6 +1,6 @@
 ---
 title: AI can make videos but can't hear them, so I broke good audio on purpose
-date: 2026-12-30
+date: 2026-12-31
 summary: My agents render whole videos and never hear them. wince is a small model that does, and it learned from good audio that was deliberately damaged.
 tags: [AI agents, machine learning, audio, open source]
 cover: /wince-social.png
