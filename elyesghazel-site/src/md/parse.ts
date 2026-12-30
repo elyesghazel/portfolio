@@ -102,6 +102,10 @@ md.use({
       }
       return `<h${depth} id="${id}" class="md-h${depth}">${html}</h${depth}>`;
     },
+    html({ text }) {
+      // hand-written HTML (a <video>) may point at public/ too
+      return text.replace(/ (src|poster)="\/(?!\/)/g, (_, attr) => ` ${attr}="${withBase("/")}`);
+    },
     link({ href, title, tokens }) {
       const text = this.parser.parseInline(tokens);
       const external = /^https?:\/\//.test(href);
